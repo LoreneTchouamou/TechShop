@@ -1,0 +1,24 @@
+/* TechShop - Palette : bleu tech, gris anthracite, blanc */
+:root {
+    --techshop-primary: #0d6efd;
+    --techshop-dark: #212529;
+    --techshop-light: #f8f9fa;
+}
+
+/* Navbar sticky avec ombre */
+.navbar-techshop {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+/* Cartes produits - effet hover */
+.card-product:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    transition: box-shadow 0.2s ease-in-out;
+}
+
+/* Images catalogue - hauteur uniforme */
+.card-product .card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+

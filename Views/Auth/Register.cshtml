@@ -1,0 +1,64 @@
+@model TechShop.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Inscription";
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm rounded-3 border-0">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-plus display-4 text-primary"></i>
+                    <h2 class="h3 mt-2 mb-1">Inscription</h2>
+                    <p class="text-muted small">Créez votre compte TechShop</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="Nom" class="form-label">Nom</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person text-muted"></i></span>
+                            <input asp-for="Nom" class="form-control form-control-lg" placeholder="Votre nom" />
+                        </div>
+                        <span asp-validation-for="Nom" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope text-muted"></i></span>
+                            <input asp-for="Email" class="form-control form-control-lg" placeholder="votre@email.com" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="MotDePasse" class="form-label">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock text-muted"></i></span>
+                            <input asp-for="MotDePasse" type="password" class="form-control form-control-lg" placeholder="••••••••" />
+                        </div>
+                        <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="Role" class="form-label">Rôle</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-badge text-muted"></i></span>
+                            <select asp-for="Role" class="form-select form-select-lg">
+                                <option value="Client">Client</option>
+                                <option value="Vendeur">Vendeur</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="Role" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                        <i class="bi bi-person-plus me-2"></i>S'inscrire
+                    </button>
+                    <p class="text-center text-muted small mb-0">
+                        Déjà un compte ?
+                        <a asp-action="Login" class="text-decoration-none">Se connecter</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Dashboard vendeur";
+    var nbProduits = (int)(ViewBag.NbProduits ?? 0);
+    var chiffreAffaires = (decimal)(ViewBag.ChiffreAffaires ?? 0m);
+    var culture = new System.Globalization.CultureInfo("fr-FR");
+}
+
+<h2>Dashboard vendeur</h2>
+
+<div class="card bg-success text-white mb-4">
+    <div class="card-body py-4">
+        <div class="text-white-50 small text-uppercase">Montant total gagné</div>
+        <div class="display-5 fw-bold">@chiffreAffaires.ToString("C", culture)</div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted">Produits</div>
+                <div class="display-6">@nbProduits</div>
+                <a asp-controller="Produits" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2">
+                    Gérer mes produits
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted">Commandes</div>
+                <a asp-controller="VendeurCommandes" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2">
+                    Gérer les commandes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+

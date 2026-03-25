@@ -1,0 +1,91 @@
+@model TechShop.Models.PanierViewModel
+
+<h2 class="mb-4"><i class="bi bi-cart3 me-2"></i>Mon panier</h2>
+
+@if (TempData["ErreurStock"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+        @TempData["ErreurStock"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
+
+@if (!Model.Lignes.Any())
+{
+    <div class="card shadow-sm rounded-3 border-0">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-cart-x display-4 text-muted"></i>
+            <p class="lead mt-3 mb-4">Votre panier est vide.</p>
+            <a asp-controller="Catalogue" asp-action="Index" class="btn btn-primary rounded-3">
+                <i class="bi bi-grid-3x3-gap me-2"></i>Voir le catalogue
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm rounded-3 border-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Produit</th>
+                        <th class="text-end">Prix unitaire</th>
+                        <th class="text-center">Quantité</th>
+                        <th class="text-end">Sous-total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var ligne in Model.Lignes)
+                {
+                    var ruptureStock = ligne.Produit.QuantiteStock == 0;
+                    <tr class="@(ruptureStock ? "table-danger" : "")">
+                        <td>
+                            @ligne.Produit.Titre
+                            @if (ruptureStock)
+                            {
+                                <span class="badge bg-danger ms-2 rounded-pill">Rupture</span>
+                            }
+                        </td>
+                        <td class="text-end">@ligne.Produit.Prix.ToString("C")</td>
+                        <td>
+                            <form asp-action="Modifier" method="post" class="d-flex justify-content-center gap-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="lignePanierId" value="@ligne.LignePanierId" />
+                                <input type="number" name="quantite" value="@ligne.Quantite" min="0" class="form-control form-control-sm rounded-3" style="max-width: 80px;" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary rounded-3">
+                                    <i class="bi bi-arrow-repeat"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end fw-semibold">@((ligne.Produit.Prix * ligne.Quantite).ToString("C"))</td>
+                        <td>
+                            <form asp-action="Supprimer" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="lignePanierId" value="@ligne.LignePanierId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="3" class="text-end py-3">Total :</th>
+                        <th class="text-end py-3 text-primary">@Model.Total.ToString("C")</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end mt-4">
+        <a asp-controller="Payment" asp-action="Checkout" class="btn btn-success btn-lg rounded-3">
+            <i class="bi bi-credit-card me-2"></i>Passer au paiement
+        </a>
+    </div>
+}

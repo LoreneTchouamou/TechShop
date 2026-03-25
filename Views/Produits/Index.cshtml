@@ -1,0 +1,53 @@
+@model List<TechShop.Models.Produit>
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="m-0">Mes produits</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="ImportDummy" class="btn btn-outline-success">Importer depuis Dummy JSON</a>
+        <a asp-action="Create" class="btn btn-primary">Ajouter un produit</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Aucun produit pour le moment.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Catégorie</th>
+                <th>Prix</th>
+                <th>Stock</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr class="@(p.QuantiteStock == 0 ? "table-danger" : "")">
+                <td>@p.Titre</td>
+                <td>@p.Categorie.Nom</td>
+                <td>@p.Prix.ToString("C")</td>
+                <td>
+                    @if (p.QuantiteStock == 0)
+                    {
+                        <span class="badge bg-danger">Rupture de stock</span>
+                    }
+                    else
+                    {
+                        @p.QuantiteStock
+                    }
+                </td>
+                <td class="text-end">
+                    <a asp-action="Edit" asp-route-id="@p.ProduitId" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                    <a asp-action="Delete" asp-route-id="@p.ProduitId" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+

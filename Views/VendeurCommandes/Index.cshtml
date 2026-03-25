@@ -1,0 +1,151 @@
+@model List<TechShop.Models.CommandeVendeurViewModel>
+@{
+    var statuts = (string[])ViewBag.StatutsAutorises ?? Array.Empty<string>();
+    var culture = new System.Globalization.CultureInfo("fr-FR");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">Gestion des commandes</h2>
+    <a asp-controller="VendeurDashboard" asp-action="Index" class="btn btn-secondary">Retour au dashboard</a>
+</div>
+
+@if (TempData["MessageStatut"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["MessageStatut"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
+@if (TempData["ToastAnnulation"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["ToastAnnulation"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Erreur"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Aucune commande contenant vos produits.</div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th class="text-end">Montant gagné</th>
+                        <th>Statut</th>
+                        <th>Annulation</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    var c = item.Commande;
+                    var annul = c.StatutAnnulation ?? "Aucune";
+                    var annulDemandee = annul == "Demandée";
+                    var annulValidee = annul == "Validée";
+                    <tr>
+                        <td>@c.CommandeId</td>
+                        <td>@c.DateCommande.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@c.Utilisateur?.Nom</td>
+                        <td class="text-end">
+                            @if (annulValidee)
+                            {
+                                <span class="text-muted">0,00 €</span>
+                            }
+                            else
+                            {
+                                @item.MontantVendeur.ToString("C", culture)
+                            }
+                        </td>
+                        <td>
+                            @if (annulValidee)
+                            {
+                                <span class="badge bg-danger">Annulée</span>
+                            }
+                            else
+                            {
+                                <span class="badge @GetStatutBadgeClass(c.StatutPaiement)">@(c.StatutPaiement == "Payee" || c.StatutPaiement == "Payé" ? "Payé" : c.StatutPaiement)</span>
+                            }
+                        </td>
+                        <td>
+                            @if (annulDemandee)
+                            {
+                                <div class="d-flex gap-1">
+                                    <form asp-action="ValiderAnnulation" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="commandeId" value="@c.CommandeId" />
+                                        <button type="submit" class="btn btn-sm btn-success">Valider</button>
+                                    </form>
+                                    <form asp-action="RefuserAnnulation" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="commandeId" value="@c.CommandeId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Refuser</button>
+                                    </form>
+                                </div>
+                            }
+                            else if (annulValidee)
+                            {
+                                <span class="text-muted">Validée</span>
+                            }
+                            else if (annul == "Refusée")
+                            {
+                                <span class="text-muted">Refusée</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (!annulValidee)
+                            {
+                                <form asp-action="UpdateStatut" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="commandeId" value="@c.CommandeId" />
+                                    <select name="statut" class="form-select form-select-sm d-inline-block w-auto" onchange="this.form.submit()">
+                                        @foreach (var s in statuts)
+                                        {
+                                            var current = (c.StatutPaiement == "Payee" || c.StatutPaiement == "Payé") ? "Payé" : c.StatutPaiement;
+                                            <option value="@s" selected="@(s == current)">@s</option>
+                                        }
+                                    </select>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@functions {
+    string GetStatutBadgeClass(string statut)
+    {
+        var s = (statut == "Payee" || statut == "Payé") ? "Payé" : statut;
+        return s switch
+        {
+            "Annulée" => "bg-danger",
+            "Payé" => "bg-primary",
+            "En cours de livraison" => "bg-info",
+            "Livrée" => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+}

@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Importer depuis Dummy JSON";
+}
+
+<h2>Importer des produits depuis Dummy JSON</h2>
+
+@if (TempData["ImportMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["ImportMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
+@if (TempData["ImportErreur"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["ImportErreur"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="mb-3">
+            Les produits sont récupérés depuis les catégories <strong>laptops</strong> et <strong>smartphones</strong>
+            de <a href="https://dummyjson.com/products" target="_blank" rel="noopener">Dummy JSON</a>
+            pour un catalogue 100 % informatique.
+        </p>
+        <ul class="mb-0">
+            <li>Ils seront attribués à votre compte vendeur (<code>seller_id</code>).</li>
+            <li>Le stock de l'API est utilisé : « Rupture de stock » si stock = 0.</li>
+            <li>Vous pouvez remplacer vos produits actuels pour supprimer les articles non-tech (parfums, épicerie, etc.).</li>
+        </ul>
+    </div>
+</div>
+
+<form asp-action="ImportDummy" method="post">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label class="form-label">Nombre max par catégorie (laptops + smartphones)</label>
+        <select name="limit" class="form-select" style="max-width: 150px;">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30" selected>30</option>
+            <option value="50">50</option>
+        </select>
+    </div>
+    <div class="mb-3 form-check">
+        <input type="checkbox" name="remplacerCatalogue" value="true" id="remplacer" class="form-check-input" />
+        <label class="form-check-label" for="remplacer">Remplacer mes produits actuels (supprime parfums, épicerie, etc.)</label>
+    </div>
+    <button type="submit" class="btn btn-success">Importer ordinateurs et smartphones</button>
+    <a asp-action="Index" class="btn btn-secondary">Retour à Mes produits</a>
+</form>

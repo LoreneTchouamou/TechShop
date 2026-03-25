@@ -1,0 +1,116 @@
+@model TechShop.Models.CatalogueViewModel
+
+@if (TempData["ErreurStock"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+        @TempData["ErreurStock"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="card shadow-sm rounded-3 border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Filtres</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" asp-action="Index">
+                    <div class="mb-3">
+                        <label class="form-label">Catégorie</label>
+                        <select class="form-select rounded-3" name="categorieId">
+                            <option value="">Toutes</option>
+                            @foreach (var c in Model.Categories)
+                            {
+                                <option value="@c.CategorieId" selected="@(Model.CategorieId == c.CategorieId)">@c.Nom</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Recherche</label>
+                        <input class="form-control rounded-3" type="text" name="search" value="@Model.Search" placeholder="Nom, description..." />
+                    </div>
+                    <button class="btn btn-primary w-100 rounded-3" type="submit">
+                        <i class="bi bi-check2 me-2"></i>Appliquer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h4 mb-0">Catalogue</h2>
+            <span class="text-muted">@Model.Produits.Count produit(s)</span>
+        </div>
+
+        @if (!Model.Produits.Any())
+        {
+            <div class="alert alert-info rounded-3">
+                <i class="bi bi-info-circle me-2"></i>Aucun produit trouvé.
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                @foreach (var p in Model.Produits)
+                {
+                    var ruptureStock = p.QuantiteStock == 0;
+                    <div class="col">
+                        <div class="card h-100 card-product shadow-sm rounded-3 border-0 overflow-hidden">
+                            <div class="position-relative bg-light">
+                                <a asp-controller="Catalogue" asp-action="Details" asp-route-id="@p.ProduitId" class="text-decoration-none text-dark d-block">
+                                    <img src="@ImageHelper.GetProductImageUrl(p.ImageUrl)" class="card-img-top" alt="@p.Titre" />
+                                </a>
+                                @if (ruptureStock)
+                                {
+                                    <span class="badge bg-danger position-absolute top-0 end-0 m-2 rounded-pill">
+                                        <i class="bi bi-x-circle me-1"></i>Rupture
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success position-absolute top-0 end-0 m-2 rounded-pill">
+                                        <i class="bi bi-check-circle me-1"></i>Disponible
+                                    </span>
+                                }
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <span class="badge bg-secondary mb-2 align-self-start">@p.Categorie.Nom</span>
+                                <h5 class="card-title">
+                                    <a asp-controller="Catalogue" asp-action="Details" asp-route-id="@p.ProduitId" class="text-decoration-none text-dark">@p.Titre</a>
+                                </h5>
+                                <p class="card-text small text-muted flex-grow-1">@p.Description</p>
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <span class="fw-bold text-primary fs-5">@p.Prix.ToString("C")</span>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a asp-controller="Catalogue" asp-action="Details" asp-route-id="@p.ProduitId" class="btn btn-outline-primary flex-grow-1 rounded-3">
+                                        <i class="bi bi-eye me-1"></i>Détails
+                                    </a>
+                                    @if (ruptureStock)
+                                    {
+                                        <button type="button" class="btn btn-secondary flex-grow-1 rounded-3" disabled>
+                                            <i class="bi bi-x-circle me-1"></i>Indisponible
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Panier" asp-action="Ajouter" method="post" class="flex-grow-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="produitId" value="@p.ProduitId" />
+                                            <input type="hidden" name="quantite" value="1" />
+                                            <button type="submit" class="btn btn-success w-100 rounded-3">
+                                                <i class="bi bi-cart-plus me-1"></i>Panier
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

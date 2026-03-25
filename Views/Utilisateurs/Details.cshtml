@@ -1,0 +1,92 @@
+@model TechShop.Models.UtilisateurDetailViewModel
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">@Model.Nom</h2>
+    <a asp-action="Index" class="btn btn-secondary">Retour</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Informations personnelles</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+            <dt class="col-sm-3">Rôle</dt>
+            <dd class="col-sm-9"><span class="badge @(Model.Role == "Vendeur" ? "bg-primary" : "bg-secondary")">@Model.Role</span></dd>
+            <dt class="col-sm-3">Inscription</dt>
+            <dd class="col-sm-9">@Model.DateCreation.ToLocalTime().ToString("yyyy-MM-dd")</dd>
+            @if (Model.Role == "Vendeur")
+            {
+                <dt class="col-sm-3">Produits</dt>
+                <dd class="col-sm-9">@Model.NbProduits produit(s) <a asp-controller="Produits" asp-action="Index" class="btn btn-sm btn-outline-primary ms-2">Voir</a></dd>
+            }
+        </dl>
+    </div>
+</div>
+
+@if (Model.Role == "Client")
+{
+    <div class="card mb-3">
+        <div class="card-header">Panier actuel</div>
+        <div class="card-body">
+            @if (!Model.LignesPanier.Any())
+            {
+                <p class="text-muted mb-0">Panier vide.</p>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Produit</th><th class="text-end">Qté</th><th class="text-end">Prix</th></tr></thead>
+                    <tbody>
+                    @foreach (var l in Model.LignesPanier)
+                    {
+                        <tr>
+                            <td>@l.Produit.Titre</td>
+                            <td class="text-end">@l.Quantite</td>
+                            <td class="text-end">@((l.Produit.Prix * l.Quantite).ToString("C"))</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Historique des commandes</div>
+        <div class="card-body p-0">
+            @if (!Model.Commandes.Any())
+            {
+                <p class="text-muted p-3 mb-0">Aucune commande.</p>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>#</th><th>Date</th><th class="text-end">Total</th><th>Statut</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in Model.Commandes)
+                    {
+                        var statut = (c.StatutPaiement == "Payee" || c.StatutPaiement == "Payé") ? "Payé" : c.StatutPaiement;
+                        var annul = c.StatutAnnulation;
+                        <tr>
+                            <td>@c.CommandeId</td>
+                            <td>@c.DateCommande.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="text-end">@c.MontantTotal.ToString("C")</td>
+                            <td>
+                                @if (annul == "Validée")
+                                {
+                                    <span class="badge bg-danger">Annulée</span>
+                                }
+                                else
+                                {
+                                    <span class="badge @(statut switch { "Payé" => "bg-primary", "En cours de livraison" => "bg-info", "Livrée" => "bg-success", _ => "bg-secondary" })">@statut</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

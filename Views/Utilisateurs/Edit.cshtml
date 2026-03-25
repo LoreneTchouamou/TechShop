@@ -1,0 +1,37 @@
+@model TechShop.Models.UtilisateurEditViewModel
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">Modifier l'utilisateur</h2>
+    <a asp-action="Index" class="btn btn-secondary">Retour</a>
+</div>
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="UtilisateurId" />
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label" asp-for="Nom"></label>
+                <input class="form-control" asp-for="Nom" />
+                <span asp-validation-for="Nom" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" asp-for="Email"></label>
+                <input class="form-control" asp-for="Email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" asp-for="Role"></label>
+                <select class="form-select" asp-for="Role" asp-items="ViewBag.Roles"></select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,45 @@
+@model List<TechShop.Models.Commande>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">Mes commandes</h2>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Vous n'avez pas encore de commande.</div>
+    <a asp-controller="Catalogue" asp-action="Index" class="btn btn-primary">Aller au catalogue</a>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Statut</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            var annulee = c.StatutAnnulation == "Validée";
+            var statutLibelle = annulee ? "Annulée" : (c.StatutPaiement == "Payee" || c.StatutPaiement == "Payé" ? "Payé" : c.StatutPaiement);
+            var statutClass = annulee ? "bg-danger" : statutLibelle switch { "Payé" => "bg-primary", "En cours de livraison" => "bg-info", "Livrée" => "bg-success", _ => "bg-secondary" };
+            <tr>
+                <td>@c.CommandeId</td>
+                <td>@c.DateCommande.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@c.MontantTotal.ToString("C")</td>
+                <td><span class="badge @statutClass">@statutLibelle</span></td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@c.CommandeId" class="btn btn-sm btn-outline-primary">
+                        Détails
+                    </a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
